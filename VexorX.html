@@ -1,0 +1,3553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none';" />
+  <title>VexorX — Gaming Utility Hub</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN SYSTEM TOKENS (DARK MINIMALIST MATTE OBSIDIAN)
+       ===================================================================== */
+    :root {
+      --bg-page: #0a0b0d;
+      --bg-app: #0e0f12;
+      --bg-card: #17181d;
+      --bg-card-hover: #1d1f26;
+      --bg-recessed: #0e0f11;
+      --bg-nav: #111216;
+      --bg-nav-active: #23252d;
+
+      --border-shell: #1e2027;
+      --border-card: #262831;
+      --border-input: #252730;
+      --border-subtle: #2a2c35;
+      --border-nav: #22242c;
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #8f939e;
+      --text-muted: #646873;
+      --text-dim: #525560;
+
+      --accent-white: #ffffff;
+      --accent-black: #0a0b0d;
+      --accent-green: #22c55e;
+      --accent-green-solid: #16a34a;
+      --accent-green-bg: rgba(34, 197, 94, 0.12);
+      --accent-green-bd: rgba(34, 197, 94, 0.32);
+
+      --accent-red: #ef4444;
+      --accent-red-bg: rgba(239, 68, 68, 0.12);
+      --accent-red-bd: rgba(239, 68, 68, 0.32);
+
+      --accent-blue: #3b82f6;
+      --accent-amber: #f59e0b;
+
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --r-xl: 16px;
+      --r-2xl: 18px;
+      --r-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --z-base: 1;
+      --z-header: 30;
+      --z-nav: 40;
+      --z-overlay-hud: 60;
+      --z-floating-panel: 65;
+      --z-arena: 72;
+      --z-crosshair: 80;
+      --z-sheet: 90;
+      --z-toast: 110;
+    }
+
+    body.vx-zero-anim *,
+    body.vx-zero-anim *::before,
+    body.vx-zero-anim *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0.001ms !important;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, a, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-white);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        border-left: 1px solid var(--border-shell);
+        border-right: 1px solid var(--border-shell);
+      }
+    }
+
+    /* =====================================================================
+       2. SCREEN 1: LOGIN PAGE (DARK MINIMALIST, NO DEMO/BYPASS)
+       ===================================================================== */
+    .login-screen {
+      flex: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+    }
+
+    .login-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-2xl);
+      padding: 26px 20px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .login-pixel-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .key-input {
+      width: 100%;
+      height: 50px;
+      padding: 0 14px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-input);
+      border-radius: var(--r-md);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .key-input::placeholder {
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    .key-input:focus {
+      border-color: #464957;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .login-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0 18px;
+      font-size: 12px;
+    }
+
+    .save-login-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .save-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid #444754;
+      background: var(--bg-recessed);
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .save-checkbox::before {
+      content: "";
+      width: 9px;
+      height: 5px;
+      border-left: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      transform: rotate(-45deg) translate(0.5px, -0.5px) scale(0);
+      transition: transform 0.12s ease;
+    }
+
+    .save-checkbox:checked {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    .save-checkbox:checked::before {
+      transform: rotate(-45deg) translate(0.5px, -0.5px) scale(1);
+    }
+
+    .buy-wrap {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .buy-link {
+      color: var(--accent-red);
+      font-weight: 600;
+      margin-left: 3px;
+    }
+    .buy-link:hover {
+      text-decoration: underline;
+    }
+
+    .btn-enter {
+      width: 100%;
+      height: 46px;
+      border-radius: var(--r-md);
+      background: #1d1f26;
+      border: 1px solid #2b2d36;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 14px;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn-enter.ready {
+      background: var(--accent-white);
+      border-color: var(--accent-white);
+      color: var(--accent-black);
+    }
+
+    .btn-enter:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .login-banner {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-lg);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+
+    .login-banner.success {
+      background: var(--accent-green-bg);
+      border: 1px solid var(--accent-green-bd);
+      color: #d1fae5;
+    }
+
+    .login-banner.error {
+      background: var(--accent-red-bg);
+      border: 1px solid var(--accent-red-bd);
+      color: #fee2e2;
+    }
+
+    .banner-ico {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .login-banner.success .banner-ico { background: rgba(34, 197, 94, 0.22); color: var(--accent-green); }
+    .login-banner.error .banner-ico { background: rgba(239, 68, 68, 0.22); color: var(--accent-red); }
+
+    .banner-title { font-weight: 700; color: var(--text-primary); }
+    .banner-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 1px; }
+
+    .owner-key-link {
+      margin-top: 22px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: var(--r-sm);
+      transition: color 0.14s ease;
+    }
+    .owner-key-link:hover {
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       3. PERSISTENT AUTHENTICATED SHELL (HEADER + BOTTOM NAV)
+       ===================================================================== */
+    .main-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 12px;
+      background: rgba(14, 15, 18, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(38, 40, 49, 0.55);
+    }
+
+    .top-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .ready-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--r-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+      flex-shrink: 0;
+    }
+
+    .tab-pane {
+      padding: 14px 16px 20px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-bar {
+      width: 2.5px;
+      height: 13px;
+      border-radius: 2px;
+      background: var(--accent-white);
+    }
+
+    .section-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      z-index: var(--z-nav);
+      background: var(--bg-nav);
+      border-top: 1px solid var(--border-nav);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 7px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+      gap: 8px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 6px;
+      border-radius: var(--r-md);
+      color: #71717a;
+      font-size: 11px;
+      font-weight: 600;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-btn[aria-selected="true"] {
+      background: var(--bg-nav-active);
+      color: var(--accent-white);
+    }
+
+    /* =====================================================================
+       4. SHARED CARDS, BUTTONS, SWITCHES & SLIDERS
+       ===================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-xl);
+      padding: 14px;
+    }
+
+    .btn-white {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      min-height: 36px;
+      border-radius: var(--r-md);
+      background: var(--accent-white);
+      color: var(--accent-black);
+      font-weight: 700;
+      font-size: 12.5px;
+      white-space: nowrap;
+      transition: opacity 0.14s ease, transform 0.12s ease;
+    }
+    .btn-white:active { transform: scale(0.97); }
+
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      min-height: 40px;
+      border-radius: var(--r-md);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    .btn-green {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      min-height: 34px;
+      border-radius: var(--r-sm);
+      background: var(--accent-green-solid);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-danger-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: var(--r-md);
+      background: var(--accent-red-bg);
+      border: 1px solid var(--accent-red-bd);
+      color: var(--accent-red);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .vx-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: var(--r-pill);
+      background: #272933;
+      border: 1px solid #323542;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .vx-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #9ca3af;
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+
+    .vx-switch[aria-pressed="true"] {
+      background: var(--accent-white);
+      border-color: var(--accent-white);
+    }
+
+    .vx-switch[aria-pressed="true"]::after {
+      transform: translateX(20px);
+      background: var(--accent-black);
+    }
+
+    input[type="range"].vx-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: #2a2d38;
+      outline: none;
+    }
+
+    input[type="range"].vx-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-white);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+
+    input[type="range"].vx-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-white);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       5. TAB 1: GAME SPACE
+       ===================================================================== */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr 0.7fr;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+    }
+
+    .summary-cell {
+      padding: 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-cell + .summary-cell {
+      border-left: 1px solid var(--border-card);
+    }
+
+    .summary-k {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .summary-v {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-xl);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .game-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .game-emblem.ff { background: linear-gradient(145deg, #271b16 0%, #171210 100%); }
+    .game-emblem.ffmax { background: linear-gradient(145deg, #2b181f 0%, #141013 100%); }
+
+    .game-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .game-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .game-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .status-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+      background: #23252e;
+      color: var(--text-secondary);
+      border: 1px solid #2e313d;
+    }
+
+    .game-pkg {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .feature-row {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-xl);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .feature-row:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .feat-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .feat-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .feat-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .feat-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .ai-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-xl);
+      padding: 14px;
+    }
+
+    .ai-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ai-wave {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 22px;
+      margin-top: 12px;
+      padding: 0 2px;
+    }
+
+    .ai-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: #272933;
+      transition: height 0.25s ease, background-color 0.25s ease;
+    }
+
+    .ai-wave.active .ai-bar {
+      background: var(--accent-green);
+    }
+
+    .ai-result {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-card);
+    }
+
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ai-stat {
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-input);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+
+    .ai-stat span:last-child {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-white);
+    }
+
+    /* =====================================================================
+       6. TAB 2: BOOST & LABS
+       ===================================================================== */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      padding: 7px 15px;
+      border-radius: var(--r-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      background: var(--accent-white);
+      border-color: var(--accent-white);
+      color: var(--accent-black);
+      font-weight: 700;
+    }
+
+    .boost-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .boost-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-xl);
+      padding: 13px 14px;
+    }
+
+    .boost-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .boost-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-input);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .boost-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .boost-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .boost-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .slider-block {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(38, 40, 49, 0.7);
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .slider-head strong {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .ch-config {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(38, 40, 49, 0.7);
+    }
+
+    .ch-config-grid {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .ch-styles {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ch-style-btn {
+      width: 34px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-input);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ch-style-btn[aria-pressed="true"] {
+      border-color: var(--accent-white);
+      color: var(--accent-white);
+      background: #23252f;
+    }
+
+    .ch-preview-box {
+      position: relative;
+      height: 126px;
+      border-radius: var(--r-md);
+      background-color: var(--bg-recessed);
+      background-image: radial-gradient(#2c2f3b 1px, transparent 1px);
+      background-size: 12px 12px;
+      border: 1px solid var(--border-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .ch-meta-tl, .ch-meta-tr {
+      position: absolute;
+      top: 7px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+    .ch-meta-tl { left: 8px; }
+    .ch-meta-tr { right: 8px; }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 28px);
+      grid-template-rows: repeat(3, 28px);
+      gap: 4px;
+    }
+
+    .dpad-btn {
+      border-radius: 7px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-input);
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dpad-btn:active {
+      background: #252732;
+      color: var(--accent-white);
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+    }
+
+    .swatch[aria-pressed="true"] {
+      border-color: var(--accent-white);
+      transform: scale(1.1);
+    }
+
+    /* =====================================================================
+       7. TAB 3: PROFILE
+       ===================================================================== */
+    .priv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .priv-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .tier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .priv-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 13px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 7px;
+    }
+
+    .metric-val span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .thin-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: #252730;
+      overflow: hidden;
+    }
+
+    .thin-bar-fill {
+      height: 100%;
+      border-radius: var(--r-pill);
+      background: var(--accent-white);
+      transition: width 0.35s ease;
+    }
+
+    .priv-foot {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-card);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .cpu-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-xl);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cpu-gauge-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 10px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cpu-gauge-text {
+      position: absolute;
+      text-align: center;
+    }
+
+    .cpu-ghz {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .cpu-unit {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .cpu-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .cpu-foot strong {
+      color: var(--text-primary);
+    }
+
+    .bento-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-xl);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .stat-cap {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .net-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-xl);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .net-badge {
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--accent-green-bg);
+      color: var(--accent-green);
+      border: 1px solid var(--accent-green-bd);
+    }
+
+    .net-badge.fair {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .net-badge.high {
+      background: var(--accent-red-bg);
+      color: var(--accent-red);
+      border-color: var(--accent-red-bd);
+    }
+
+    .net-mid {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 6px 0 8px;
+    }
+
+    .net-ms {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .net-ms span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .net-dns {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .sparkline-wrap {
+      width: 100%;
+      height: 36px;
+    }
+
+    /* =====================================================================
+       8. DRAGGABLE FLOATING OVERLAYS & FIXED CROSSHAIR
+       ===================================================================== */
+    .crosshair-fixed {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-crosshair);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crosshair-reticle {
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .hud-rog {
+      position: fixed;
+      top: 74px;
+      left: 14px;
+      z-index: var(--z-overlay-hud);
+      width: 186px;
+      background: rgba(17, 18, 22, 0.92);
+      border: 1px solid #303340;
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .hud-drag-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      background: #17181d;
+      border-bottom: 1px solid #262831;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .hud-rog-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 8px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .hud-rog-k { font-size: 9px; color: var(--text-muted); }
+    .hud-rog-v { font-weight: 700; color: var(--text-primary); }
+
+    .hud-fps {
+      position: fixed;
+      top: 74px;
+      right: 14px;
+      z-index: var(--z-overlay-hud);
+      background: rgba(10, 11, 13, 0.9);
+      border: 1px solid #2c2f3b;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .float-panel-wrap {
+      position: fixed;
+      right: 0;
+      top: 210px;
+      z-index: var(--z-floating-panel);
+      display: flex;
+      align-items: center;
+    }
+
+    .float-handle {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      padding: 12px 6px;
+      background: #17181d;
+      border: 1px solid #2d303c;
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      box-shadow: -4px 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .float-drawer {
+      width: 244px;
+      background: rgba(20, 21, 26, 0.96);
+      border: 1px solid #2e313d;
+      border-right: none;
+      border-radius: 16px 0 0 16px;
+      padding: 14px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: -12px 16px 38px rgba(0, 0, 0, 0.65);
+    }
+
+    .float-drawer.collapsed {
+      display: none;
+    }
+
+    .float-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .axis-row {
+      margin-bottom: 10px;
+    }
+
+    .axis-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .axis-head strong {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .axis-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .area-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      padding: 3px;
+      margin: 6px 0 12px;
+    }
+
+    .area-btn {
+      padding: 5px 4px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .area-btn[aria-pressed="true"] {
+      background: var(--accent-white);
+      color: var(--accent-black);
+    }
+
+    .float-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    /* =====================================================================
+       9. MODALS / BOTTOM SHEETS & SIMULATED LANDSCAPE ARENA
+       ===================================================================== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-sheet);
+      background: rgba(5, 6, 8, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .sheet-grabber {
+      width: 38px;
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: #333642;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .sheet-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .code-box {
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-input);
+      border-radius: var(--r-md);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #d4d4d8;
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    .notice-box {
+      padding: 10px 12px;
+      border-radius: var(--r-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-input);
+      border-radius: var(--r-md);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .term-log {
+      background: #0a0b0d;
+      border: 1px solid var(--border-input);
+      border-radius: var(--r-md);
+      padding: 10px 12px;
+      height: 210px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #d4d4d8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .term-ok { color: var(--accent-green); }
+    .term-err { color: var(--accent-red); }
+    .term-muted { color: var(--text-muted); }
+
+    .arena-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-arena);
+      background: #0a0b0d;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .arena-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      background: rgba(17, 18, 22, 0.94);
+      border-bottom: 1px solid var(--border-card);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .arena-stage {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .arena-target {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #ef4444 0%, #991b1b 45%, #1f2937 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .toast-host {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: var(--z-toast);
+      width: min(calc(100% - 28px), 420px);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast-pill {
+      background: #17181d;
+      border: 1px solid #303340;
+      color: var(--text-primary);
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+    .toast-pill.ok { border-color: var(--accent-green-bd); color: #d1fae5; }
+    .toast-pill.err { border-color: var(--accent-red-bd); color: #fee2e2; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ===================================================================
+         SCREEN 1: LOGIN PAGE (NO DEMO ACCOUNT, NO PREFILLED KEY)
+         =================================================================== -->
+    <section id="screenLogin" class="login-screen" aria-label="Halaman Login VexorX">
+      <div class="login-card">
+        <div class="login-pixel-wrap" aria-label="LOGIN PAGE">
+          <svg width="210" height="28" viewBox="0 0 210 28" fill="none" aria-hidden="true">
+            <text x="105" y="22" text-anchor="middle" fill="#f4f4f5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="900" letter-spacing="4">LOGIN PAGE</text>
+          </svg>
+        </div>
+
+        <form id="loginForm" autocomplete="off">
+          <input
+            id="keyInput"
+            type="text"
+            class="key-input"
+            placeholder="VEXR-XXXX-XXXX"
+            maxlength="14"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Masukkan License Key"
+          />
+
+          <div class="login-row">
+            <label class="save-login-lbl">
+              <input id="saveLoginChk" type="checkbox" class="save-checkbox" />
+              <span>SAVE LOGIN</span>
+            </label>
+            <div class="buy-wrap">
+              <span>belum punya akun?</span>
+              <button type="button" id="btnBuyAccess" class="buy-link">buy access disini</button>
+            </div>
+          </div>
+
+          <button type="submit" id="btnEnter" class="btn-enter">Enter</button>
+        </form>
+      </div>
+
+      <div id="loginBanner" class="login-banner hidden" role="status" aria-live="polite">
+        <div class="banner-ico" id="loginBannerIco"></div>
+        <div>
+          <div class="banner-title" id="loginBannerTitle"></div>
+          <div class="banner-sub" id="loginBannerSub"></div>
+        </div>
+      </div>
+
+      <button type="button" id="btnOwnerKeyMgr" class="owner-key-link">Kelola Key Lokal (Pemilik)</button>
+    </section>
+
+    <!-- ===================================================================
+         AUTHENTICATED 3-TAB SHELL
+         =================================================================== -->
+    <main id="screenMain" class="main-shell hidden">
+      <header class="top-header">
+        <h1 id="headerTitle" class="top-title">Game Space</h1>
+        <button type="button" id="btnReadyInfo" class="ready-pill" aria-label="Informasi runtime web">
+          <span class="dot-green"></span>
+          <span>READY</span>
+        </button>
+      </header>
+
+      <!-- TAB 1: GAMES (GAME SPACE) -->
+      <section id="tabGames" class="tab-pane" role="tabpanel" aria-label="Game Space">
+        <div class="summary-strip">
+          <div class="summary-cell">
+            <span class="summary-k">Status Perangkat</span>
+            <span class="summary-v" id="gsTemp">Bagus • 39°C</span>
+          </div>
+          <div class="summary-cell">
+            <span class="summary-k">Latensi</span>
+            <span class="summary-v" id="gsLatency">38 ms</span>
+          </div>
+          <div class="summary-cell">
+            <span class="summary-k">Mode</span>
+            <span class="summary-v" id="gsMode">VIP</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <span class="section-label"><span class="section-bar"></span>Pilih Game</span>
+          <span class="section-meta" id="gsCount">2 Terpasang</span>
+        </div>
+
+        <div class="game-list">
+          <article class="game-card">
+            <div class="game-emblem ff" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2c1.2 4.2 5.2 6.3 5.2 11a5.2 5.2 0 0 1-10.4 0c0-2.8 1.5-4.8 3-6-.2 2 .8 3 2 3-1-2.5-.5-5 .2-8z" fill="#f97316"/>
+              </svg>
+            </div>
+            <div class="game-info">
+              <div class="game-title-row">
+                <span class="game-name">Free Fire</span>
+                <span class="status-tag">Siap</span>
+              </div>
+              <div class="game-pkg" id="pkgLabelFF">com.dts.freefireth</div>
+            </div>
+            <button type="button" id="btnLaunchFF" class="btn-white">Mulai</button>
+          </article>
+
+          <article class="game-card">
+            <div class="game-emblem ffmax" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M3 18l2-10 5 4 2-6 2 6 5-4 2 10H3z" stroke="#ef4444" stroke-width="2" stroke-linejoin="round" fill="rgba(239,68,68,0.2)"/>
+              </svg>
+            </div>
+            <div class="game-info">
+              <div class="game-title-row">
+                <span class="game-name">Free Fire Max</span>
+                <span class="status-tag">Terkonfigurasi</span>
+              </div>
+              <div class="game-pkg" id="pkgLabelFFMax">com.dts.freefiremax</div>
+            </div>
+            <button type="button" id="btnLaunchFFMax" class="btn-white">Mulai</button>
+          </article>
+        </div>
+
+        <div class="section-head">
+          <span class="section-label"><span class="section-bar"></span>Additional Feature</span>
+        </div>
+
+        <div class="feature-list">
+          <button type="button" id="featVideo" class="feature-row">
+            <span class="feat-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </span>
+            <span class="feat-body">
+              <span class="feat-title">Video Or Movies Player (BETA)</span>
+              <span class="feat-sub">Video or movies/anime player</span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#646873" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button type="button" id="featMusic" class="feature-row">
+            <span class="feat-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
+            <span class="feat-body">
+              <span class="feat-title">Music Player</span>
+              <span class="feat-sub">Music player style spotify</span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#646873" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button type="button" id="featTerminal" class="feature-row">
+            <span class="feat-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </span>
+            <span class="feat-body">
+              <span class="feat-title">Terminal Center</span>
+              <span class="feat-sub">Terminal for execute shell command</span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#646873" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div class="ai-card">
+            <div class="ai-top">
+              <span class="feat-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </span>
+              <span class="feat-body">
+                <span class="feat-title">Sensi Generator AI</span>
+                <span class="feat-sub">Kalibrasi otomatis sensitivitas (preset lokal)</span>
+              </span>
+              <button type="button" id="btnAiGenerate" class="btn-green">GENERATE</button>
+            </div>
+            <div class="ai-wave" id="aiWave" aria-hidden="true"></div>
+            <div id="aiResult" class="ai-result hidden">
+              <div class="ai-grid" id="aiGrid"></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" id="btnAiApply" class="btn-white" style="min-height:36px;">Terapkan ke Floating</button>
+                <button type="button" id="btnAiCopy" class="btn-dark" style="min-height:36px;">Salin Preset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BOOST & LABS -->
+      <section id="tabBoost" class="tab-pane hidden" role="tabpanel" aria-label="Boost dan Labs">
+        <div class="filter-row" id="boostFilters">
+          <button type="button" class="filter-pill" data-cat="all" aria-pressed="true">Semua</button>
+          <button type="button" class="filter-pill" data-cat="touch" aria-pressed="false">Sentuhan</button>
+          <button type="button" class="filter-pill" data-cat="overlay" aria-pressed="false">Overlay</button>
+          <button type="button" class="filter-pill" data-cat="system" aria-pressed="false">Sistem</button>
+        </div>
+
+        <div id="boostList" class="boost-list"></div>
+      </section>
+
+      <!-- TAB 3: PROFILE -->
+      <section id="tabProfile" class="tab-pane hidden" role="tabpanel" aria-label="Profile">
+        <div class="card">
+          <div class="priv-head">
+            <div class="priv-title-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Privilege Service</span>
+            </div>
+            <span class="tier-pill">
+              <span class="dot-green"></span>
+              <span id="profTier">Vip Tier</span>
+            </span>
+          </div>
+
+          <div class="priv-metrics">
+            <div>
+              <div class="metric-label">Environment Level</div>
+              <div class="metric-val" id="envLevelVal">2 <span>/ 3</span></div>
+              <div class="thin-bar"><div class="thin-bar-fill" id="envLevelBar" style="width:66%;"></div></div>
+            </div>
+            <div>
+              <div class="metric-label">Environment Score</div>
+              <div class="metric-val" id="envScoreVal">75 <span>/ 100</span></div>
+              <div class="thin-bar"><div class="thin-bar-fill" id="envScoreBar" style="width:75%;"></div></div>
+            </div>
+          </div>
+
+          <div class="priv-foot">
+            <span id="profUptime">UPTIME: 00 00:00:00</span>
+            <span id="profIds">PID 11880 • UID 10350</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <span class="section-label"><span class="section-bar"></span>Real-time Monitoring</span>
+          <span class="section-meta" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; color:var(--text-primary);">
+            LIVE <span class="dot-green"></span>
+          </span>
+        </div>
+
+        <div class="bento-grid">
+          <div class="cpu-card">
+            <div class="stat-top" style="margin-bottom:0;">
+              <span>CPU Speed</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="cpu-gauge-wrap">
+              <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
+                <circle cx="56" cy="56" r="46" fill="none" stroke="#252730" stroke-width="9"/>
+                <circle id="cpuGaugeArc" cx="56" cy="56" r="46" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"
+                  stroke-dasharray="289" stroke-dashoffset="130" transform="rotate(-90 56 56)"/>
+              </svg>
+              <div class="cpu-gauge-text">
+                <div class="cpu-ghz" id="cpuGhzVal">1.40</div>
+                <div class="cpu-unit">GHz</div>
+              </div>
+            </div>
+            <div class="cpu-foot">
+              <span>Max 2.60</span>
+              <strong id="cpuPctVal">54%</strong>
+            </div>
+          </div>
+
+          <div class="bento-stack">
+            <div class="stat-card">
+              <div class="stat-top">
+                <span>RAM Usage</span>
+                <span class="stat-cap">8 GB</span>
+              </div>
+              <div class="metric-val" id="ramVal">66 <span>/ 100</span></div>
+              <div class="thin-bar"><div class="thin-bar-fill" id="ramBar" style="width:66%;"></div></div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-top">
+                <span>Storage</span>
+                <span class="stat-cap">222 GB</span>
+              </div>
+              <div class="metric-val" id="storageVal">48 <span>/ 100</span></div>
+              <div class="thin-bar"><div class="thin-bar-fill" id="storageBar" style="width:48%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="net-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:13px; font-weight:700;">Network</span>
+            <span id="netBadge" class="net-badge">Good</span>
+          </div>
+          <div class="net-mid">
+            <div class="net-ms" id="netMsVal">38 <span>ms</span></div>
+            <div class="net-dns" id="netDnsVal">DNS 10.197.7.145</div>
+          </div>
+          <div class="sparkline-wrap" id="netSparkline"></div>
+        </div>
+
+        <div class="feature-list">
+          <div class="feature-row" style="cursor:default;">
+            <span class="feat-ico" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            </span>
+            <span class="feat-body">
+              <span class="feat-title">Remaining Active Period</span>
+              <span class="feat-sub" id="profExpiry">Unlimited</span>
+            </span>
+          </div>
+
+          <button type="button" id="btnOfficialChannel" class="feature-row">
+            <span class="feat-ico" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="feat-body">
+              <span class="feat-title">Join Official Channel</span>
+              <span class="feat-sub">Update config &amp; profil terbaru</span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#646873" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button type="button" id="btnExitSession" class="feature-row">
+            <span class="feat-ico" style="color:var(--accent-red); border-color:var(--accent-red-bd); background:var(--accent-red-bg);" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </span>
+            <span class="feat-body">
+              <span class="feat-title" style="color:var(--accent-red);">Exit Session</span>
+              <span class="feat-sub">Anda akan keluar dari sesi yang sedang berjalan sekarang</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <nav class="bottom-nav" role="tablist" aria-label="Navigasi Utama">
+        <button type="button" class="nav-btn" data-tab="tabGames" role="tab" aria-selected="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"/>
+            <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
+            <circle cx="15" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/>
+          </svg>
+          <span>Games</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="tabBoost" role="tab" aria-selected="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          <span>Boost</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="tabProfile" role="tab" aria-selected="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       PERSISTENT OVERLAYS
+       ===================================================================== -->
+  <div id="globalCrosshair" class="crosshair-fixed hidden" aria-hidden="true">
+    <div id="globalCrosshairInner" class="crosshair-reticle"></div>
+  </div>
+
+  <div id="hudRog" class="hud-rog hidden" aria-label="Monitoring Rog Overlay">
+    <div class="hud-drag-bar" id="hudRogHandle">
+      <span>ROG MONITOR</span>
+      <button type="button" id="hudRogClose" aria-label="Tutup Monitoring Rog" style="color:var(--text-muted); font-size:14px; line-height:1;">×</button>
+    </div>
+    <div class="hud-rog-grid">
+      <div><div class="hud-rog-k">CPU</div><div class="hud-rog-v" id="rogCpu">1.40 GHz</div></div>
+      <div><div class="hud-rog-k">TEMP</div><div class="hud-rog-v" id="rogTemp">39°C</div></div>
+      <div><div class="hud-rog-k">FPS</div><div class="hud-rog-v" id="rogFps" style="color:var(--accent-green);">60</div></div>
+      <div><div class="hud-rog-k">RAM</div><div class="hud-rog-v" id="rogRam">66%</div></div>
+    </div>
+  </div>
+
+  <div id="hudFps" class="hud-fps hidden" aria-label="FPS Monitoring PC Overlay">
+    <span style="color:var(--accent-green); font-weight:800;" id="pcFpsVal">60 FPS</span>
+    <span style="color:var(--text-muted);" id="pcPingVal">38ms</span>
+    <button type="button" id="hudFpsClose" aria-label="Tutup FPS Overlay" style="color:var(--text-muted); font-size:14px; line-height:1;">×</button>
+  </div>
+
+  <div id="floatPanelWrap" class="float-panel-wrap hidden" aria-label="Floating Sensitivity Settings">
+    <div id="floatDrawer" class="float-drawer">
+      <div class="float-title">Sensitivity Settings</div>
+
+      <div class="axis-row">
+        <div class="axis-head"><span>Horizontal · X</span><strong id="floatXVal">1.00</strong></div>
+        <div class="axis-ctrl">
+          <button type="button" class="step-btn" data-axis="x" data-step="-0.05" aria-label="Kurangi Horizontal X">-</button>
+          <input id="floatXSlider" type="range" class="vx-slider" min="0.50" max="3.00" step="0.05" value="1.00" />
+          <button type="button" class="step-btn" data-axis="x" data-step="0.05" aria-label="Tambah Horizontal X">+</button>
+        </div>
+      </div>
+
+      <div class="axis-row">
+        <div class="axis-head"><span>Vertical · Y</span><strong id="floatYVal">2.05</strong></div>
+        <div class="axis-ctrl">
+          <button type="button" class="step-btn" data-axis="y" data-step="-0.05" aria-label="Kurangi Vertical Y">-</button>
+          <input id="floatYSlider" type="range" class="vx-slider" min="0.50" max="3.00" step="0.05" value="2.05" />
+          <button type="button" class="step-btn" data-axis="y" data-step="0.05" aria-label="Tambah Vertical Y">+</button>
+        </div>
+      </div>
+
+      <div style="font-size:10.5px; color:var(--text-muted); font-weight:600;">Touch Area</div>
+      <div class="area-seg" id="floatAreaSeg">
+        <button type="button" class="area-btn" data-area="LEFT" aria-pressed="false">LEFT</button>
+        <button type="button" class="area-btn" data-area="ALL" aria-pressed="true">ALL</button>
+        <button type="button" class="area-btn" data-area="RIGHT" aria-pressed="false">RIGHT</button>
+      </div>
+
+      <div class="float-actions">
+        <button type="button" id="floatBtnClose" class="btn-dark" style="min-height:34px; font-size:11.5px;">CLOSE</button>
+        <button type="button" id="floatBtnStart" class="btn-white" style="min-height:34px; font-size:11.5px;">START</button>
+      </div>
+    </div>
+    <button type="button" id="floatHandle" class="float-handle" aria-label="Geser atau buka/tutup Panel Sensitivity Settings">Panel open</button>
+  </div>
+
+  <!-- =====================================================================
+       SIMULATED LANDSCAPE ARENA
+       ===================================================================== -->
+  <section id="arenaOverlay" class="arena-overlay hidden" aria-label="Arena Simulasi Target">
+    <div class="arena-hud">
+      <div style="display:flex; gap:12px; align-items:center;">
+        <span style="color:var(--accent-green); font-weight:700;" id="arTimer">30d</span>
+        <span id="arHits">Hit: 0</span>
+        <span id="arMiss">Miss: 0</span>
+        <span id="arAcc">100%</span>
+      </div>
+      <button type="button" id="arExitBtn" class="btn-danger-outline" style="min-height:30px; padding:4px 10px;">Keluar Arena</button>
+    </div>
+    <div id="arStage" class="arena-stage">
+      <button type="button" id="arTarget" class="arena-target" aria-label="Target">TAP</button>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       BOTTOM SHEETS / MODALS
+       ===================================================================== -->
+  <div id="sheetOwnerKey" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kelola Key Lokal">
+    <div class="sheet-panel">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-title">Kelola Key Lokal (Pemilik)</div>
+      <div class="notice-box">
+        Validasi lokal hanya untuk pengujian di browser ini (disimpan sebagai hash PBKDF2-SHA256 + salt acak, tanpa plaintext key). Untuk lisensi berbayar sungguhan, sambungkan ke server backend melalui <span class="mono">VEXORX_CONFIG.API_VERIFY_URL</span>.
+      </div>
+      <div id="ownerCryptoWarn" class="notice-box hidden" style="border-color:var(--accent-red-bd); color:#fee2e2;">
+        Web Crypto (<span class="mono">crypto.subtle</span>) tidak tersedia di <span class="mono">file://</span>. Jalankan lewat <span class="mono">python3 -m http.server 8000</span> lalu buka <span class="mono">http://localhost:8000/vexorx.html</span>.
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <input id="ownerCustomKey" type="text" class="field-input mono" placeholder="VEXR-XXXX-XXXX" maxlength="14" style="text-transform:uppercase;" />
+        <input id="ownerKeyLabel" type="text" class="field-input" placeholder="Tier (cth: VIP)" maxlength="20" value="VIP" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <button type="button" id="btnGenRandomKey" class="btn-dark">Acak Key Baru</button>
+        <button type="button" id="btnSaveLocalKey" class="btn-white">Simpan Hash Key</button>
+      </div>
+      <div id="ownerCreatedBox" class="code-box hidden">
+        <div style="color:var(--accent-green); margin-bottom:4px;">Key dibuat (salin sekarang, tidak disimpan plaintext):</div>
+        <div style="font-size:14px; font-weight:700; color:#ffffff; margin-bottom:8px;" id="ownerCreatedPlain"></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btnCopyCreatedKey" class="btn-white" style="min-height:32px; font-size:11px;">Salin Key</button>
+          <button type="button" id="btnCopyJsonHash" class="btn-dark" style="min-height:32px; font-size:11px;">Salin JSON Hash</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px; font-weight:600;">Daftar Hash Tersimpan di Browser Ini:</div>
+      <div id="ownerKeysList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
+      <button type="button" class="btn-dark" data-close="sheetOwnerKey" style="width:100%;">Tutup</button>
+    </div>
+  </div>
+
+  <div id="sheetConfigUrl" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Pengaturan URL">
+    <div class="sheet-panel">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-title" id="cfgSheetTitle">Link Buy Key Belum Diatur</div>
+      <p class="sheet-desc" id="cfgSheetDesc">Pemilik dapat memasukkan link sendiri ke dalam objek konfigurasi di bagian atas script <span class="mono">vexorx.html</span>.</p>
+      <div class="code-box" id="cfgSheetSnippet">BUY_KEY_URL: "https://akunprib2150710-lab.github.io/VexorX/"</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" id="btnCopyCfgSnippet" class="btn-white">Salin Snippet</button>
+        <button type="button" class="btn-dark" data-close="sheetConfigUrl">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sheetReadyInfo" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Info Runtime Web">
+    <div class="sheet-panel">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-title">Info Runtime Web</div>
+      <p class="sheet-desc">
+        <strong>Berjalan Nyata di Browser:</strong> Validasi key terenkripsi PBKDF2-SHA256, pemutar Video/Musik file lokal (<span class="mono">blob:</span>), <strong>Crosshair Overlay</strong>, <strong>Floating Settings</strong> (geser &amp; clamp), <strong>Zero Animation Scale</strong>, <strong>Sensi Generator</strong> lokal, dan <strong>Arena Simulasi Target</strong>.
+      </p>
+      <p class="sheet-desc">
+        <strong>Simulasi UI (Batas Keamanan Browser):</strong> Pembacaan suhu/CPU GHz perangkat, RAM cleaner, Auto Background Killer, DNS sistem, dan floating overlay di atas aplikasi Android lain memerlukan aplikasi native Android.
+      </p>
+      <button type="button" class="btn-white" data-close="sheetReadyInfo" style="width:100%;">Mengerti</button>
+    </div>
+  </div>
+
+  <div id="sheetLaunch" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Peluncur Game">
+    <div class="sheet-panel">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-title" id="launchTitle">Buka Free Fire</div>
+      <div class="sheet-desc" id="launchPresetMeta">Preset aktif siap digunakan.</div>
+      <div style="margin-bottom:10px;">
+        <label for="launchPkgInput" style="display:block; font-size:11px; color:var(--text-muted); margin-bottom:5px; font-weight:600;">PACKAGE ID ANDROID (VALIDASI OTOMATIS)</label>
+        <input id="launchPkgInput" type="text" class="field-input mono" />
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <a id="launchIntentLink" href="#" class="btn-white" style="width:100%;">Buka di Android (Intent)</a>
+        <button type="button" id="btnCopyIntent" class="btn-dark" style="width:100%;">Salin Intent URI</button>
+        <button type="button" id="btnOpenArena" class="btn-green" style="width:100%; min-height:40px; font-size:12.5px;">Buka Arena Simulasi (Landscape)</button>
+        <button type="button" class="btn-dark" data-close="sheetLaunch" style="width:100%;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sheetVideo" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Pemutar Video Lokal">
+    <div class="sheet-panel">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-title">Video Or Movies Player (BETA)</div>
+      <p class="sheet-desc">Pilih file video lokal dari perangkat (berjalan 100% offline lewat <span class="mono">blob:</span>).</p>
+      <input id="videoFileInput" type="file" accept="video/*" class="field-input" style="padding-top:8px; margin-bottom:10px;" />
+      <video id="videoPlayerEl" controls style="width:100%; max-height:240px; border-radius:10px; background:#000; margin-bottom:10px;"></video>
+      <button type="button" class="btn-dark" id="btnCloseVideo" style="width:100%;">Tutup</button>
+    </div>
+  </div>
+
+  <div id="sheetMusic" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Pemutar Musik Lokal">
+    <div class="sheet-panel">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-title">Music Player</div>
+      <input id="audioFileInput" type="file" accept="audio/*" class="field-input" style="padding-top:8px; margin-bottom:12px;" />
+      <div style="display:flex; align-items:center; gap:12px; background:var(--bg-recessed); border:1px solid var(--border-input); border-radius:12px; padding:12px; margin-bottom:10px;">
+        <div style="width:48px; height:48px; border-radius:10px; background:#1c1e26; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div id="musicTrackName" style="font-weight:700; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Belum ada file audio</div>
+          <div id="musicTime" class="mono" style="font-size:10.5px; color:var(--text-muted);">00:00 / 00:00</div>
+        </div>
+        <button type="button" id="btnMusicPlay" class="btn-white" style="min-height:36px; padding:0 12px;">Play</button>
+      </div>
+      <div style="margin-bottom:8px;">
+        <input id="musicSeek" type="range" class="vx-slider" min="0" max="100" value="0" />
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <span style="font-size:11px; color:var(--text-muted);">Vol</span>
+        <input id="musicVol" type="range" class="vx-slider" min="0" max="1" step="0.05" value="0.8" />
+      </div>
+      <audio id="audioPlayerEl" class="hidden"></audio>
+      <button type="button" class="btn-dark" id="btnCloseMusic" style="width:100%;">Tutup</button>
+    </div>
+  </div>
+
+  <div id="sheetTerminal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Terminal Center">
+    <div class="sheet-panel">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-title">Terminal Center</div>
+      <p class="sheet-desc">Simulasi shell web aman (ketik <span class="mono">help</span> untuk daftar perintah).</p>
+      <div id="termLog" class="term-log"></div>
+      <form id="termForm" style="display:flex; gap:8px; margin-bottom:10px;" autocomplete="off">
+        <input id="termInput" type="text" class="field-input mono" placeholder="help" />
+        <button type="submit" class="btn-white" style="min-height:40px;">Run</button>
+      </form>
+      <button type="button" class="btn-dark" data-close="sheetTerminal" style="width:100%;">Tutup</button>
+    </div>
+  </div>
+
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =================================================================
+         OWNER CONFIGURATION BLOCK (EDIT ONLY HERE)
+         ================================================================= */
+      const VEXORX_CONFIG = Object.freeze({
+        BUY_KEY_URL: "https://akunprib2150710-lab.github.io/VexorX/",
+        OFFICIAL_CHANNEL_URL: "",
+        API_VERIFY_URL: "",
+        REGISTERED_KEY_HASHES: [],
+        KEY_PATTERN: /^VEXR-[A-Z0-9]{4}-[A-Z0-9]{4}$/
+      });
+
+      const K_OWNER_KEYS = "vexorx_owner_keys";
+      const K_SAVED_SESSION = "vexorx_saved_session";
+      const K_SETTINGS = "vexorx_settings";
+      const PBKDF2_ITERS = 120000;
+      const PKG_RE = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const $ = (id) => document.getElementById(id);
+
+      function clearEl(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs).forEach((k) => el.setAttribute(k, String(attrs[k])));
+        return el;
+      }
+
+      function clamp(val, min, max, fb) {
+        const n = Number(val);
+        return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fb;
+      }
+
+      function validHttpsUrl(raw) {
+        if (!raw || typeof raw !== "string") return "";
+        try {
+          const u = new URL(raw.trim());
+          return u.protocol === "https:" ? u.href : "";
+        } catch (_e) {
+          return "";
+        }
+      }
+
+      function validPkg(val, fb) {
+        const s = String(val || "").trim();
+        return s.length <= 120 && PKG_RE.test(s) ? s : fb;
+      }
+
+      const TimerManager = {
+        timeouts: new Map(),
+        intervals: new Map(),
+        rafs: new Map(),
+        setTimeout(name, fn, ms) {
+          this.clear(name);
+          const id = window.setTimeout(() => { this.timeouts.delete(name); fn(); }, ms);
+          this.timeouts.set(name, id);
+        },
+        setInterval(name, fn, ms) {
+          this.clear(name);
+          const id = window.setInterval(fn, ms);
+          this.intervals.set(name, id);
+        },
+        clear(name) {
+          if (this.timeouts.has(name)) { window.clearTimeout(this.timeouts.get(name)); this.timeouts.delete(name); }
+          if (this.intervals.has(name)) { window.clearInterval(this.intervals.get(name)); this.intervals.delete(name); }
+          if (this.rafs.has(name)) { window.cancelAnimationFrame(this.rafs.get(name)); this.rafs.delete(name); }
+        },
+        clearAll() {
+          this.timeouts.forEach((id) => window.clearTimeout(id));
+          this.intervals.forEach((id) => window.clearInterval(id));
+          this.rafs.forEach((id) => window.cancelAnimationFrame(id));
+          this.timeouts.clear();
+          this.intervals.clear();
+          this.rafs.clear();
+        }
+      };
+
+      function toast(msg, kind) {
+        const host = $("toastHost");
+        clearEl(host);
+        const pill = document.createElement("div");
+        pill.className = "toast-pill" + (kind === "ok" ? " ok" : kind === "err" ? " err" : "");
+        pill.textContent = msg;
+        host.appendChild(pill);
+        TimerManager.setTimeout("toast", () => clearEl(host), 2800);
+      }
+
+      function copyText(txt) {
+        const fallback = () => {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); toast("Disalin ke clipboard.", "ok"); }
+          catch (_e) { toast("Gagal menyalin.", "err"); }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => toast("Disalin ke clipboard.", "ok")).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function hasCrypto() {
+        return Boolean(window.crypto && window.crypto.subtle && window.crypto.getRandomValues);
+      }
+
+      function toHex(bytes) {
+        return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function fromHex(hex) {
+        const out = new Uint8Array((hex || "").length / 2);
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16) || 0;
+        return out;
+      }
+
+      function constEqual(a, b) {
+        if (a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+        return diff === 0;
+      }
+
+      async function pbkdf2(keyStr, saltBytes, iters) {
+        const baseKey = await window.crypto.subtle.importKey(
+          "raw",
+          new TextEncoder().encode(keyStr),
+          { name: "PBKDF2" },
+          false,
+          ["deriveBits"]
+        );
+        const bits = await window.crypto.subtle.deriveBits(
+          { name: "PBKDF2", hash: "SHA-256", salt: saltBytes, iterations: iters },
+          baseKey,
+          256
+        );
+        return new Uint8Array(bits);
+      }
+
+      async function sha256Hex(str) {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return toHex(new Uint8Array(buf));
+      }
+
+      function loadOwnerKeys() {
+        try {
+          const raw = window.localStorage.getItem(K_OWNER_KEYS);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_e) { return []; }
+      }
+
+      function saveOwnerKeys(arr) {
+        try { window.localStorage.setItem(K_OWNER_KEYS, JSON.stringify(arr)); } catch (_e) { /* noop */ }
+      }
+
+      function formatKeyMask(key) {
+        const clean = String(key || "").trim().toUpperCase();
+        if (clean.length < 4) return "VEXR-••••-••••";
+        return "VEXR-••••-" + clean.slice(-4);
+      }
+
+      function generateRandomKey() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const bytes = new Uint8Array(8);
+        window.crypto.getRandomValues(bytes);
+        const part = (offset) => Array.from(bytes.slice(offset, offset + 4), (b) => chars[b % chars.length]).join("");
+        return "VEXR-" + part(0) + "-" + part(4);
+      }
+
+      function defaultSettings() {
+        return {
+          packages: { ff: "com.dts.freefireth", ffmax: "com.dts.freefiremax" },
+          boosts: {
+            sensiAdjust: false,
+            sensiLevel: 1,
+            responseTiming: false,
+            responseLevel: 1,
+            easyDrag: false,
+            touchSampling: false,
+            edgeDeadzone: false,
+            zeroHaptic: false,
+            multiTouchLock: false,
+            pointerCurve: false,
+            crosshairOverlay: false,
+            rogOverlay: false,
+            fpsOverlay: false,
+            floatingSettings: false,
+            fpsBooster: false,
+            refreshRateLock: false,
+            ramCleaner: false,
+            autoBgKiller: false,
+            shaderBoost: false,
+            zeroAnim: false,
+            lowLatencyDns: false,
+            runtimeOptimizer: false
+          },
+          crosshair: {
+            style: "crossDot",
+            size: 1.2,
+            alpha: 100,
+            color: "#ffffff",
+            ox: 0,
+            oy: 0
+          },
+          floating: {
+            x: 1.00,
+            y: 2.05,
+            area: "ALL",
+            expanded: true
+          }
+        };
+      }
+
+      function loadSettings() {
+        const base = defaultSettings();
+        try {
+          const raw = window.localStorage.getItem(K_SETTINGS);
+          if (!raw) return base;
+          const p = JSON.parse(raw);
+          if (!p || typeof p !== "object") return base;
+          if (p.packages) {
+            base.packages.ff = validPkg(p.packages.ff, base.packages.ff);
+            base.packages.ffmax = validPkg(p.packages.ffmax, base.packages.ffmax);
+          }
+          if (p.boosts && typeof p.boosts === "object") {
+            Object.keys(base.boosts).forEach((k) => {
+              if (k === "sensiLevel") base.boosts.sensiLevel = Math.round(clamp(p.boosts.sensiLevel, 1, 5, 1));
+              else if (k === "responseLevel") base.boosts.responseLevel = Math.round(clamp(p.boosts.responseLevel, 1, 3, 1));
+              else if (typeof p.boosts[k] === "boolean") base.boosts[k] = p.boosts[k];
+            });
+          }
+          if (p.crosshair && typeof p.crosshair === "object") {
+            if (["crossDot", "cross", "ringDot", "brackets"].includes(p.crosshair.style)) base.crosshair.style = p.crosshair.style;
+            base.crosshair.size = clamp(p.crosshair.size, 0.6, 2.2, 1.2);
+            base.crosshair.alpha = Math.round(clamp(p.crosshair.alpha, 20, 100, 100));
+            if (["#ffffff", "#ef4444", "#f97316", "#22c55e", "#06b6d4", "#eab308"].includes(p.crosshair.color)) base.crosshair.color = p.crosshair.color;
+            base.crosshair.ox = Math.round(clamp(p.crosshair.ox, -20, 20, 0));
+            base.crosshair.oy = Math.round(clamp(p.crosshair.oy, -20, 20, 0));
+          }
+          if (p.floating && typeof p.floating === "object") {
+            base.floating.x = clamp(p.floating.x, 0.5, 3.0, 1.0);
+            base.floating.y = clamp(p.floating.y, 0.5, 3.0, 2.05);
+            if (["LEFT", "ALL", "RIGHT"].includes(p.floating.area)) base.floating.area = p.floating.area;
+            if (typeof p.floating.expanded === "boolean") base.floating.expanded = p.floating.expanded;
+          }
+          return base;
+        } catch (_e) { return base; }
+      }
+
+      let settings = loadSettings();
+      let session = null;
+      let activeBoostCat = "all";
+      let activeLaunchKey = "ff";
+      let lastAiPreset = null;
+      let lastCreatedOwnerJson = "";
+      let activeVideoUrl = "";
+      let activeAudioUrl = "";
+
+      let uptimeSecs = 0;
+      let simCpu = 1.40;
+      let simTemp = 39;
+      let simRam = 66;
+      let simFps = 60;
+      let simPing = 38;
+      let pingHistory = [42, 39, 44, 38, 41, 36, 39, 38, 37, 38];
+
+      function saveSettings() {
+        try { window.localStorage.setItem(K_SETTINGS, JSON.stringify(settings)); } catch (_e) { /* noop */ }
+      }
+
+      const BOOST_ITEMS = [
+        { key: "sensiAdjust", cat: "touch", title: "Sensitivity Adjust", desc: "Meningkatkan respons koordinat sentuh dari Level 1x hingga 5x", slider: "sensi" },
+        { key: "responseTiming", cat: "touch", title: "Response Timing Adjuster", desc: "Memangkas jeda deteksi sentuhan dan animasi sistem dari Level 1x hingga 3x", slider: "response" },
+        { key: "easyDrag", cat: "touch", title: "Easy Drag 22%", desc: "Mengoptimalkan respons sentuhan untuk menghasilkan pergerakan drag yang lebih halus." },
+        { key: "touchSampling", cat: "touch", title: "Touch Sampling Boost", desc: "Meningkatkan frekuensi pembacaan event sentuhan agar respons geser dan klik terasa lebih instan." },
+        { key: "edgeDeadzone", cat: "touch", title: "Edge Deadzone Bypass", desc: "Mengurangi area mati (slop) pada sentuhan awal sehingga swipe kecil atau micro-flick langsung terbaca." },
+        { key: "zeroHaptic", cat: "touch", title: "Zero Haptic Interference", desc: "Mematikan seluruh getaran sistem dan sentuhan saat bermain agar akurasi bidikan tidak terganggu." },
+        { key: "multiTouchLock", cat: "touch", title: "Multi-Touch Precision Lock", desc: "Menstabilkan pembacaan 3+ jari secara bersamaan agar tombol tembak dan geser layar tidak saling bentrok." },
+        { key: "pointerCurve", cat: "touch", title: "Pointer Velocity Curve", desc: "Menyesuaikan kurva akselerasi pointer untuk transisi bidikan jarak dekat ke jauh yang stabil." },
+        { key: "crosshairOverlay", cat: "overlay", title: "Crosshair Overlay", desc: "Reticle tengah layar dengan kalibrasi X/Y dan ukuran.", crosshairCfg: true },
+        { key: "rogOverlay", cat: "overlay", title: "Monitoring Rog (OVERLAY)", desc: "Overlay monitoring info perangkat bergaya HUD ringkas." },
+        { key: "fpsOverlay", cat: "overlay", title: "Fps Monitoring Pc (Overlay)", desc: "Overlay monitoring FPS & latensi bergaya emulator PC." },
+        { key: "floatingSettings", cat: "overlay", title: "Floating Settings", desc: "Panel sisi kanan Sensitivity Settings untuk X/Y & Touch Area." },
+        { key: "fpsBooster", cat: "system", title: "Fps Booster", desc: "Optimasi profil visual web/UI agar animasi terasa stabil dan minim drop." },
+        { key: "refreshRateLock", cat: "system", title: "Refresh Rate Lock", desc: "Mengunci target rendering simulasi ke refresh rate tinggi tanpa turun otomatis ke 60Hz." },
+        { key: "ramCleaner", cat: "system", title: "RAM & Cache Cleaner", desc: "Simulasi pembersihan cache lokal sesi sebelum masuk game (tidak menghapus key tersimpan)." },
+        { key: "autoBgKiller", cat: "system", title: "Auto Background Killer", desc: "Simulasi penandaan proses latar belakang untuk memprioritaskan performa game." },
+        { key: "shaderBoost", cat: "system", title: "Shader & OpenGL/ANGLE Boost", desc: "Optimasi konfigurasi rendering grafis untuk profil transisi map lebih halus." },
+        { key: "zeroAnim", cat: "system", title: "Zero Animation Scale", desc: "Memangkas durasi transisi UI di aplikasi web ini secara instan." },
+        { key: "lowLatencyDns", cat: "system", title: "Network Low-Latency DNS", desc: "Profil simulasi DNS latensi rendah untuk indikator pemantauan jaringan." },
+        { key: "runtimeOptimizer", cat: "system", title: "App Runtime Optimizer", desc: "Profil penyeimbang beban timer UI dan frame rendering saat sesi aktif." }
+      ];
+
+      const SENSI_LABELS = ["", "1x (Default)", "2x (Smooth)", "3x (Fast)", "4x (Aggressive)", "5x (Turbo)"];
+      const RESP_LABELS = ["", "1x (Default)", "2x (Balanced)", "3x (Fast)"];
+
+      function makeBoostIconSvg(cat) {
+        const s = svgEl("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" });
+        if (cat === "touch") {
+          s.appendChild(svgEl("circle", { cx: 12, cy: 12, r: 9 }));
+          s.appendChild(svgEl("circle", { cx: 12, cy: 12, r: 3 }));
+        } else if (cat === "overlay") {
+          s.appendChild(svgEl("rect", { x: 3, y: 4, width: 18, height: 16, rx: 2 }));
+          s.appendChild(svgEl("line", { x1: 3, y1: 10, x2: 21, y2: 10 }));
+        } else {
+          s.appendChild(svgEl("polygon", { points: "13 2 3 14 12 14 11 22 21 10 12 10 13 2" }));
+        }
+        return s;
+      }
+
+      function buildCrosshairSvg(ch) {
+        const sizePx = Math.round(28 * ch.size);
+        const half = sizePx / 2;
+        const g = Math.max(3, Math.round(sizePx * 0.14));
+        const sw = Math.max(1.5, ch.size * 1.8);
+        const svg = svgEl("svg", {
+          width: sizePx,
+          height: sizePx,
+          viewBox: "0 0 " + sizePx + " " + sizePx,
+          fill: "none",
+          opacity: (ch.alpha / 100).toFixed(2)
+        });
+        if (ch.style === "crossDot") {
+          svg.appendChild(svgEl("line", { x1: half, y1: 1, x2: half, y2: half - g, stroke: ch.color, "stroke-width": sw, "stroke-linecap": "round" }));
+          svg.appendChild(svgEl("line", { x1: half, y1: half + g, x2: half, y2: sizePx - 1, stroke: ch.color, "stroke-width": sw, "stroke-linecap": "round" }));
+          svg.appendChild(svgEl("line", { x1: 1, y1: half, x2: half - g, y2: half, stroke: ch.color, "stroke-width": sw, "stroke-linecap": "round" }));
+          svg.appendChild(svgEl("line", { x1: half + g, y1: half, x2: sizePx - 1, y2: half, stroke: ch.color, "stroke-width": sw, "stroke-linecap": "round" }));
+          svg.appendChild(svgEl("circle", { cx: half, cy: half, r: Math.max(1.8, sw * 0.8), fill: ch.color }));
+        } else if (ch.style === "cross") {
+          svg.appendChild(svgEl("line", { x1: half, y1: 1, x2: half, y2: sizePx - 1, stroke: ch.color, "stroke-width": sw, "stroke-linecap": "round" }));
+          svg.appendChild(svgEl("line", { x1: 1, y1: half, x2: sizePx - 1, y2: half, stroke: ch.color, "stroke-width": sw, "stroke-linecap": "round" }));
+        } else if (ch.style === "ringDot") {
+          svg.appendChild(svgEl("circle", { cx: half, cy: half, r: Math.max(4, half - sw - 1), stroke: ch.color, "stroke-width": sw }));
+          svg.appendChild(svgEl("circle", { cx: half, cy: half, r: Math.max(1.8, sw * 0.9), fill: ch.color }));
+        } else {
+          const b = Math.round(sizePx * 0.28);
+          svg.appendChild(svgEl("path", { d: "M" + (1 + b) + " 2H2v" + b + "M" + (sizePx - 1 - b) + " 2h" + b + "v" + b + "M2 " + (sizePx - 1 - b) + "v" + b + "h" + b + "M" + (sizePx - 2) + " " + (sizePx - 1 - b) + "v" + b + "h-" + b, stroke: ch.color, "stroke-width": sw, "stroke-linecap": "round" }));
+        }
+        return svg;
+      }
+
+      function syncOverlays() {
+        document.body.classList.toggle("vx-zero-anim", Boolean(settings.boosts.zeroAnim));
+
+        const showCh = Boolean(session && settings.boosts.crosshairOverlay);
+        $("globalCrosshair").classList.toggle("hidden", !showCh);
+        const chInner = $("globalCrosshairInner");
+        clearEl(chInner);
+        if (showCh) {
+          chInner.appendChild(buildCrosshairSvg(settings.crosshair));
+          chInner.style.transform = "translate(" + settings.crosshair.ox + "px, " + settings.crosshair.oy + "px)";
+        }
+
+        $("hudRog").classList.toggle("hidden", !(session && settings.boosts.rogOverlay));
+        $("hudFps").classList.toggle("hidden", !(session && settings.boosts.fpsOverlay));
+
+        $("floatPanelWrap").classList.toggle("hidden", !(session && settings.boosts.floatingSettings));
+        $("floatDrawer").classList.toggle("collapsed", !settings.floating.expanded);
+        $("floatHandle").textContent = settings.floating.expanded ? "Panel open" : "Panel closed";
+        $("floatXVal").textContent = settings.floating.x.toFixed(2);
+        $("floatXSlider").value = settings.floating.x.toFixed(2);
+        $("floatYVal").textContent = settings.floating.y.toFixed(2);
+        $("floatYSlider").value = settings.floating.y.toFixed(2);
+        document.querySelectorAll("[data-area]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-area") === settings.floating.area));
+        });
+
+        updateEnvScore();
+      }
+
+      function updateEnvScore() {
+        const activeCount = BOOST_ITEMS.reduce((acc, it) => acc + (settings.boosts[it.key] ? 1 : 0), 0);
+        const level = activeCount >= 10 ? 3 : activeCount >= 4 ? 2 : 1;
+        const score = Math.min(100, 62 + activeCount * 3);
+        $("envLevelVal").textContent = "";
+        $("envLevelVal").appendChild(document.createTextNode(level + " "));
+        const sp1 = document.createElement("span"); sp1.textContent = "/ 3"; $("envLevelVal").appendChild(sp1);
+        $("envLevelBar").style.width = Math.round((level / 3) * 100) + "%";
+
+        $("envScoreVal").textContent = "";
+        $("envScoreVal").appendChild(document.createTextNode(score + " "));
+        const sp2 = document.createElement("span"); sp2.textContent = "/ 100"; $("envScoreVal").appendChild(sp2);
+        $("envScoreBar").style.width = score + "%";
+      }
+
+      function renderBoostList() {
+        const host = $("boostList");
+        clearEl(host);
+        const items = activeBoostCat === "all" ? BOOST_ITEMS : BOOST_ITEMS.filter((it) => it.cat === activeBoostCat);
+
+        items.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "boost-card";
+
+          const top = document.createElement("div");
+          top.className = "boost-top";
+
+          const ico = document.createElement("div");
+          ico.className = "boost-ico";
+          ico.appendChild(makeBoostIconSvg(item.cat));
+
+          const copy = document.createElement("div");
+          copy.className = "boost-copy";
+          const t = document.createElement("div");
+          t.className = "boost-title";
+          t.textContent = item.title;
+          const d = document.createElement("div");
+          d.className = "boost-desc";
+          d.textContent = item.desc;
+          copy.appendChild(t);
+          copy.appendChild(d);
+
+          const sw = document.createElement("button");
+          sw.type = "button";
+          sw.className = "vx-switch";
+          sw.setAttribute("aria-label", item.title);
+          sw.setAttribute("aria-pressed", String(Boolean(settings.boosts[item.key])));
+          sw.addEventListener("click", () => {
+            settings.boosts[item.key] = !settings.boosts[item.key];
+            sw.setAttribute("aria-pressed", String(settings.boosts[item.key]));
+            saveSettings();
+            syncOverlays();
+            if (item.key === "ramCleaner" && settings.boosts.ramCleaner) {
+              toast("Simulasi pembersihan cache selesai (key tersimpan tetap aman).", "ok");
+            }
+          });
+
+          top.appendChild(ico);
+          top.appendChild(copy);
+          top.appendChild(sw);
+          card.appendChild(top);
+
+          if (item.slider === "sensi") {
+            const blk = document.createElement("div");
+            blk.className = "slider-block";
+            const hd = document.createElement("div");
+            hd.className = "slider-head";
+            const lbl = document.createElement("span"); lbl.textContent = "Sensitivity Level";
+            const val = document.createElement("strong"); val.textContent = SENSI_LABELS[settings.boosts.sensiLevel];
+            hd.appendChild(lbl); hd.appendChild(val);
+
+            const rng = document.createElement("input");
+            rng.type = "range"; rng.className = "vx-slider";
+            rng.min = "1"; rng.max = "5"; rng.step = "1"; rng.value = String(settings.boosts.sensiLevel);
+            rng.addEventListener("input", () => {
+              settings.boosts.sensiLevel = Number(rng.value);
+              val.textContent = SENSI_LABELS[settings.boosts.sensiLevel];
+              saveSettings();
+            });
+
+            const ticks = document.createElement("div");
+            ticks.className = "slider-ticks";
+            ["1x", "2x", "3x", "4x", "5x"].forEach((tk) => {
+              const s = document.createElement("span"); s.textContent = tk; ticks.appendChild(s);
+            });
+            blk.appendChild(hd); blk.appendChild(rng); blk.appendChild(ticks);
+            card.appendChild(blk);
+          }
+
+          if (item.slider === "response") {
+            const blk = document.createElement("div");
+            blk.className = "slider-block";
+            const hd = document.createElement("div");
+            hd.className = "slider-head";
+            const lbl = document.createElement("span"); lbl.textContent = "Sensitivity Level";
+            const val = document.createElement("strong"); val.textContent = RESP_LABELS[settings.boosts.responseLevel];
+            hd.appendChild(lbl); hd.appendChild(val);
+
+            const rng = document.createElement("input");
+            rng.type = "range"; rng.className = "vx-slider";
+            rng.min = "1"; rng.max = "3"; rng.step = "1"; rng.value = String(settings.boosts.responseLevel);
+            rng.addEventListener("input", () => {
+              settings.boosts.responseLevel = Number(rng.value);
+              val.textContent = RESP_LABELS[settings.boosts.responseLevel];
+              saveSettings();
+            });
+
+            const ticks = document.createElement("div");
+            ticks.className = "slider-ticks";
+            ["1x", "2x", "3x"].forEach((tk) => {
+              const s = document.createElement("span"); s.textContent = tk; ticks.appendChild(s);
+            });
+            blk.appendChild(hd); blk.appendChild(rng); blk.appendChild(ticks);
+            card.appendChild(blk);
+          }
+
+          if (item.crosshairCfg) {
+            const cfg = document.createElement("div");
+            cfg.className = "ch-config";
+
+            const grid = document.createElement("div");
+            grid.className = "ch-config-grid";
+
+            const stylesCol = document.createElement("div");
+            stylesCol.className = "ch-styles";
+            const styleDefs = [
+              { id: "crossDot", txt: "+" },
+              { id: "cross", txt: "┼" },
+              { id: "ringDot", txt: "◎" },
+              { id: "brackets", txt: "[]" }
+            ];
+
+            const preview = document.createElement("div");
+            preview.className = "ch-preview-box";
+            const tl = document.createElement("span"); tl.className = "ch-meta-tl";
+            const tr = document.createElement("span"); tr.className = "ch-meta-tr";
+            const pvInner = document.createElement("div");
+            preview.appendChild(tl); preview.appendChild(tr); preview.appendChild(pvInner);
+
+            const refreshPreview = () => {
+              clearEl(pvInner);
+              pvInner.appendChild(buildCrosshairSvg(settings.crosshair));
+              pvInner.style.transform = "translate(" + settings.crosshair.ox + "px, " + settings.crosshair.oy + "px)";
+              tl.textContent = "X:" + settings.crosshair.ox + " Y:" + settings.crosshair.oy;
+              tr.textContent = settings.crosshair.size.toFixed(1) + "x";
+              syncOverlays();
+            };
+
+            styleDefs.forEach((sd) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "ch-style-btn";
+              b.setAttribute("aria-pressed", String(settings.crosshair.style === sd.id));
+              b.textContent = sd.txt;
+              b.addEventListener("click", () => {
+                settings.crosshair.style = sd.id;
+                saveSettings();
+                stylesCol.querySelectorAll("button").forEach((x, idx) => {
+                  x.setAttribute("aria-pressed", String(styleDefs[idx].id === sd.id));
+                });
+                refreshPreview();
+              });
+              stylesCol.appendChild(b);
+            });
+
+            const dpad = document.createElement("div");
+            dpad.className = "dpad";
+            const padCells = [
+              null, { l: "▲", dx: 0, dy: -2 }, null,
+              { l: "◄", dx: -2, dy: 0 }, { l: "•", reset: true }, { l: "►", dx: 2, dy: 0 },
+              null, { l: "▼", dx: 0, dy: 2 }, null
+            ];
+            padCells.forEach((pc) => {
+              if (!pc) {
+                dpad.appendChild(document.createElement("span"));
+                return;
+              }
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "dpad-btn";
+              b.textContent = pc.l;
+              b.addEventListener("click", () => {
+                if (pc.reset) { settings.crosshair.ox = 0; settings.crosshair.oy = 0; }
+                else {
+                  settings.crosshair.ox = clamp(settings.crosshair.ox + pc.dx, -20, 20, 0);
+                  settings.crosshair.oy = clamp(settings.crosshair.oy + pc.dy, -20, 20, 0);
+                }
+                saveSettings();
+                refreshPreview();
+              });
+              dpad.appendChild(b);
+            });
+
+            grid.appendChild(stylesCol);
+            grid.appendChild(preview);
+            grid.appendChild(dpad);
+            cfg.appendChild(grid);
+
+            const sizeHead = document.createElement("div"); sizeHead.className = "slider-head";
+            const sizeLbl = document.createElement("span"); sizeLbl.textContent = "Size";
+            const sizeVal = document.createElement("strong"); sizeVal.textContent = settings.crosshair.size.toFixed(1) + "x";
+            sizeHead.appendChild(sizeLbl); sizeHead.appendChild(sizeVal);
+            const sizeRng = document.createElement("input");
+            sizeRng.type = "range"; sizeRng.className = "vx-slider";
+            sizeRng.min = "0.6"; sizeRng.max = "2.2"; sizeRng.step = "0.1"; sizeRng.value = settings.crosshair.size.toFixed(1);
+            sizeRng.style.marginBottom = "10px";
+            sizeRng.addEventListener("input", () => {
+              settings.crosshair.size = Number(sizeRng.value);
+              sizeVal.textContent = settings.crosshair.size.toFixed(1) + "x";
+              saveSettings();
+              refreshPreview();
+            });
+
+            const alphaHead = document.createElement("div"); alphaHead.className = "slider-head";
+            const alphaLbl = document.createElement("span"); alphaLbl.textContent = "Alpha";
+            const alphaVal = document.createElement("strong"); alphaVal.textContent = settings.crosshair.alpha + "%";
+            alphaHead.appendChild(alphaLbl); alphaHead.appendChild(alphaVal);
+            const alphaRng = document.createElement("input");
+            alphaRng.type = "range"; alphaRng.className = "vx-slider";
+            alphaRng.min = "20"; alphaRng.max = "100"; alphaRng.step = "5"; alphaRng.value = String(settings.crosshair.alpha);
+            alphaRng.style.marginBottom = "10px";
+            alphaRng.addEventListener("input", () => {
+              settings.crosshair.alpha = Number(alphaRng.value);
+              alphaVal.textContent = settings.crosshair.alpha + "%";
+              saveSettings();
+              refreshPreview();
+            });
+
+            const colLbl = document.createElement("div");
+            colLbl.style.cssText = "font-size:11px; color:var(--text-secondary);";
+            colLbl.textContent = "Warna Bidikan";
+            const swatchRow = document.createElement("div");
+            swatchRow.className = "swatch-row";
+            ["#ffffff", "#ef4444", "#f97316", "#22c55e", "#06b6d4", "#eab308"].forEach((hex) => {
+              const swb = document.createElement("button");
+              swb.type = "button";
+              swb.className = "swatch";
+              swb.style.background = hex;
+              swb.setAttribute("aria-label", "Warna " + hex);
+              swb.setAttribute("aria-pressed", String(settings.crosshair.color === hex));
+              swb.addEventListener("click", () => {
+                settings.crosshair.color = hex;
+                saveSettings();
+                swatchRow.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === swb)));
+                refreshPreview();
+              });
+              swatchRow.appendChild(swb);
+            });
+
+            cfg.appendChild(sizeHead);
+            cfg.appendChild(sizeRng);
+            cfg.appendChild(alphaHead);
+            cfg.appendChild(alphaRng);
+            cfg.appendChild(colLbl);
+            cfg.appendChild(swatchRow);
+            card.appendChild(cfg);
+            refreshPreview();
+          }
+
+          host.appendChild(card);
+        });
+      }
+
+      function renderSparkline() {
+        const host = $("netSparkline");
+        clearEl(host);
+        const w = 320;
+        const h = 36;
+        const max = Math.max(80, ...pingHistory);
+        const min = 15;
+        const pts = pingHistory.map((v, i) => {
+          const x = Math.round((i / (pingHistory.length - 1)) * w);
+          const y = Math.round(h - 4 - ((v - min) / (max - min)) * (h - 8));
+          return x + "," + y;
+        }).join(" ");
+        const svg = svgEl("svg", { width: "100%", height: "100%", viewBox: "0 0 " + w + " " + h, preserveAspectRatio: "none" });
+        svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: "#ffffff", "stroke-width": 1.8, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        host.appendChild(svg);
+      }
+
+      function startTelemetry() {
+        TimerManager.setInterval("telemetry", () => {
+          uptimeSecs += 1;
+          const dd = String(Math.floor(uptimeSecs / 86400)).padStart(2, "0");
+          const hh = String(Math.floor((uptimeSecs % 86400) / 3600)).padStart(2, "0");
+          const mm = String(Math.floor((uptimeSecs % 3600) / 60)).padStart(2, "0");
+          const ss = String(uptimeSecs % 60).padStart(2, "0");
+          $("profUptime").textContent = "UPTIME: " + dd + " " + hh + ":" + mm + ":" + ss;
+
+          if (uptimeSecs % 2 === 0) {
+            simCpu = Number(clamp(simCpu + (Math.random() - 0.48) * 0.55, 0.8, 2.6, 1.4).toFixed(2));
+            const pct = Math.round((simCpu / 2.6) * 100);
+            simTemp = Math.round(clamp(simTemp + (Math.random() - 0.5) * 2, 38, 42, 39));
+            simRam = Math.round(clamp(simRam + (Math.random() - 0.5) * 3, 62, 74, 66));
+            simFps = settings.boosts.fpsBooster ? Math.round(clamp(58 + Math.random() * 2, 57, 60, 60)) : Math.round(clamp(54 + Math.random() * 6, 52, 60, 58));
+            const basePing = settings.boosts.lowLatencyDns ? 28 : 40;
+            simPing = Math.round(clamp(basePing + (Math.random() - 0.45) * 26, 20, 72, 38));
+            pingHistory.push(simPing);
+            if (pingHistory.length > 10) pingHistory.shift();
+
+            $("cpuGhzVal").textContent = simCpu.toFixed(2);
+            $("cpuPctVal").textContent = pct + "%";
+            $("cpuGaugeArc").setAttribute("stroke-dashoffset", String(Math.round(289 * (1 - pct / 100))));
+            $("ramVal").textContent = "";
+            $("ramVal").appendChild(document.createTextNode(simRam + " "));
+            const rs = document.createElement("span"); rs.textContent = "/ 100"; $("ramVal").appendChild(rs);
+            $("ramBar").style.width = simRam + "%";
+            $("netMsVal").textContent = "";
+            $("netMsVal").appendChild(document.createTextNode(simPing + " "));
+            const ns = document.createElement("span"); ns.textContent = "ms"; $("netMsVal").appendChild(ns);
+            $("netDnsVal").textContent = settings.boosts.lowLatencyDns ? "DNS 1.1.1.1 (Low-Latency)" : "DNS 10.197.7.145";
+
+            const badge = $("netBadge");
+            badge.className = "net-badge" + (simPing > 60 ? " high" : simPing > 46 ? " fair" : "");
+            badge.textContent = simPing > 60 ? "High" : simPing > 46 ? "Fair" : "Good";
+
+            $("gsTemp").textContent = (simTemp <= 40 ? "Bagus" : "Sedang") + " • " + simTemp + "°C";
+            $("gsLatency").textContent = simPing + " ms";
+
+            $("rogCpu").textContent = simCpu.toFixed(2) + " GHz";
+            $("rogTemp").textContent = simTemp + "°C";
+            $("rogFps").textContent = String(simFps);
+            $("rogRam").textContent = simRam + "%";
+            $("pcFpsVal").textContent = simFps + " FPS";
+            $("pcPingVal").textContent = simPing + "ms";
+
+            renderSparkline();
+          }
+        }, 1000);
+      }
+
+      function makeDraggable(el, handle, onEnd) {
+        let pid = null;
+        let sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
+        const clampEl = () => {
+          const rect = el.getBoundingClientRect();
+          const left = clamp(rect.left, 4, Math.max(4, window.innerWidth - rect.width - 4), 14);
+          const top = clamp(rect.top, 4, Math.max(4, window.innerHeight - rect.height - 4), 74);
+          el.style.left = left + "px";
+          el.style.top = top + "px";
+          el.style.right = "auto";
+        };
+        handle.addEventListener("pointerdown", (e) => {
+          if (e.target.tagName === "BUTTON" && e.target !== handle) return;
+          pid = e.pointerId;
+          const r = el.getBoundingClientRect();
+          sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; moved = false;
+          try { handle.setPointerCapture(pid); } catch (_err) { /* noop */ }
+        });
+        handle.addEventListener("pointermove", (e) => {
+          if (pid === null || e.pointerId !== pid) return;
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          if (!moved && Math.hypot(dx, dy) > 5) moved = true;
+          if (!moved) return;
+          const r = el.getBoundingClientRect();
+          el.style.left = clamp(ox + dx, 4, Math.max(4, window.innerWidth - r.width - 4), 14) + "px";
+          el.style.top = clamp(oy + dy, 4, Math.max(4, window.innerHeight - r.height - 4), 74) + "px";
+          el.style.right = "auto";
+        });
+        const finish = (e) => {
+          if (pid === null || e.pointerId !== pid) return;
+          try { handle.releasePointerCapture(pid); } catch (_err) { /* noop */ }
+          pid = null;
+          if (!moved && onEnd) onEnd();
+        };
+        handle.addEventListener("pointerup", finish);
+        handle.addEventListener("pointercancel", finish);
+        window.addEventListener("resize", () => { if (!el.classList.contains("hidden")) clampEl(); });
+      }
+
+      function initFloatingPanelDrag() {
+        const wrap = $("floatPanelWrap");
+        const handle = $("floatHandle");
+        let pid = null, sy = 0, oy = 0, moved = false;
+        handle.addEventListener("pointerdown", (e) => {
+          pid = e.pointerId; sy = e.clientY; oy = wrap.getBoundingClientRect().top; moved = false;
+          try { handle.setPointerCapture(pid); } catch (_err) { /* noop */ }
+        });
+        handle.addEventListener("pointermove", (e) => {
+          if (pid === null || e.pointerId !== pid) return;
+          const dy = e.clientY - sy;
+          if (!moved && Math.abs(dy) > 6) moved = true;
+          if (!moved) return;
+          const h = wrap.getBoundingClientRect().height;
+          wrap.style.top = clamp(oy + dy, 24, Math.max(24, window.innerHeight - h - 24), 210) + "px";
+        });
+        const end = (e) => {
+          if (pid === null || e.pointerId !== pid) return;
+          try { handle.releasePointerCapture(pid); } catch (_err) { /* noop */ }
+          pid = null;
+          if (!moved) {
+            settings.floating.expanded = !settings.floating.expanded;
+            saveSettings();
+            syncOverlays();
+          }
+        };
+        handle.addEventListener("pointerup", end);
+        handle.addEventListener("pointercancel", end);
+      }
+
+      function showLoginBanner(kind, title, sub) {
+        const b = $("loginBanner");
+        b.className = "login-banner " + kind;
+        const ico = $("loginBannerIco");
+        clearEl(ico);
+        const s = svgEl("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round" });
+        if (kind === "success") {
+          s.appendChild(svgEl("polyline", { points: "20 6 9 17 4 12" }));
+        } else {
+          s.appendChild(svgEl("line", { x1: 18, y1: 6, x2: 6, y2: 18 }));
+          s.appendChild(svgEl("line", { x1: 6, y1: 6, x2: 18, y2: 18 }));
+        }
+        ico.appendChild(s);
+        $("loginBannerTitle").textContent = title;
+        $("loginBannerSub").textContent = sub;
+      }
+
+      function autoFormatKeyInput(raw) {
+        const cleaned = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+        const parts = [];
+        if (cleaned.length > 0) parts.push(cleaned.slice(0, 4));
+        if (cleaned.length > 4) parts.push(cleaned.slice(4, 8));
+        if (cleaned.length > 8) parts.push(cleaned.slice(8, 12));
+        return parts.join("-");
+      }
+
+      function enterApp(sess) {
+        session = sess;
+        $("screenLogin").classList.add("hidden");
+        $("screenMain").classList.remove("hidden");
+        $("gsMode").textContent = sess.tier || "VIP";
+        $("profTier").textContent = (sess.tier || "VIP") + " Tier";
+        $("profExpiry").textContent = sess.expiry || "Unlimited";
+        $("profIds").textContent = "PID " + sess.pid + " • UID " + sess.uid;
+        $("pkgLabelFF").textContent = settings.packages.ff;
+        $("pkgLabelFFMax").textContent = settings.packages.ffmax;
+
+        renderBoostList();
+        renderSparkline();
+        syncOverlays();
+        switchTab("tabGames");
+        startTelemetry();
+      }
+
+      function exitSession() {
+        TimerManager.clearAll();
+        if (activeVideoUrl) { URL.revokeObjectURL(activeVideoUrl); activeVideoUrl = ""; $("videoPlayerEl").removeAttribute("src"); }
+        if (activeAudioUrl) { URL.revokeObjectURL(activeAudioUrl); activeAudioUrl = ""; $("audioPlayerEl").removeAttribute("src"); }
+        session = null;
+        uptimeSecs = 0;
+        $("arenaOverlay").classList.add("hidden");
+        $("globalCrosshair").classList.add("hidden");
+        $("hudRog").classList.add("hidden");
+        $("hudFps").classList.add("hidden");
+        $("floatPanelWrap").classList.add("hidden");
+        $("screenMain").classList.add("hidden");
+        $("screenLogin").classList.remove("hidden");
+        $("loginBanner").classList.add("hidden");
+        if (!$("saveLoginChk").checked) {
+          try { window.localStorage.removeItem(K_SAVED_SESSION); } catch (_e) { /* noop */ }
+        }
+        toast("Keluar dari sesi.", "ok");
+      }
+
+      function switchTab(id) {
+        const titles = { tabGames: "Game Space", tabBoost: "Boost & Labs", tabProfile: "Profile" };
+        $("headerTitle").textContent = titles[id] || "Game Space";
+        ["tabGames", "tabBoost", "tabProfile"].forEach((t) => $(t).classList.toggle("hidden", t !== id));
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === id));
+        });
+        window.scrollTo({ top: 0 });
+      }
+
+      function renderOwnerKeys() {
+        const host = $("ownerKeysList");
+        clearEl(host);
+        const list = loadOwnerKeys();
+        if (!list.length) {
+          const empty = document.createElement("div");
+          empty.className = "notice-box";
+          empty.style.marginBottom = "0";
+          empty.textContent = "Belum ada hash key lokal yang terdaftar.";
+          host.appendChild(empty);
+          return;
+        }
+        list.forEach((rec, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:var(--bg-recessed); border:1px solid var(--border-input); border-radius:9px;";
+          const info = document.createElement("div");
+          const m = document.createElement("div"); m.className = "mono"; m.style.fontSize = "12px"; m.textContent = rec.mask || "VEXR-••••-••••";
+          const sub = document.createElement("div"); sub.style.cssText = "font-size:10.5px; color:var(--text-muted);"; sub.textContent = (rec.tier || "VIP") + " • PBKDF2-SHA256";
+          info.appendChild(m); info.appendChild(sub);
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn-danger-outline";
+          del.style.cssText = "min-height:28px; padding:3px 9px; font-size:11px;";
+          del.textContent = "Hapus";
+          del.addEventListener("click", () => {
+            const next = loadOwnerKeys();
+            next.splice(idx, 1);
+            saveOwnerKeys(next);
+            renderOwnerKeys();
+            toast("Hash key dihapus.");
+          });
+          row.appendChild(info); row.appendChild(del);
+          host.appendChild(row);
+        });
+      }
+
+      let ar = { active: false, left: 30, hits: 0, miss: 0 };
+
+      function moveTarget() {
+        const st = $("arStage");
+        const tg = $("arTarget");
+        const w = st.clientWidth || window.innerWidth;
+        const h = st.clientHeight || (window.innerHeight - 60);
+        tg.style.left = Math.round(44 + Math.random() * Math.max(40, w - 88)) + "px";
+        tg.style.top = Math.round(44 + Math.random() * Math.max(40, h - 88)) + "px";
+      }
+
+      function updateArHud() {
+        const shots = ar.hits + ar.miss;
+        const acc = shots === 0 ? 100 : Math.round((ar.hits / shots) * 100);
+        $("arTimer").textContent = ar.left + "d";
+        $("arHits").textContent = "Hit: " + ar.hits;
+        $("arMiss").textContent = "Miss: " + ar.miss;
+        $("arAcc").textContent = acc + "%";
+      }
+
+      function startArena() {
+        ar = { active: true, left: 30, hits: 0, miss: 0 };
+        $("sheetLaunch").classList.add("hidden");
+        $("arenaOverlay").classList.remove("hidden");
+        updateArHud();
+        moveTarget();
+        TimerManager.setInterval("arena", () => {
+          ar.left -= 1;
+          updateArHud();
+          if (ar.left <= 0) stopArena();
+        }, 1000);
+      }
+
+      function stopArena() {
+        TimerManager.clear("arena");
+        ar.active = false;
+        $("arenaOverlay").classList.add("hidden");
+        toast("Arena selesai • Hit: " + ar.hits + ", Miss: " + ar.miss, "ok");
+      }
+
+      function appendTerm(txt, cls) {
+        const log = $("termLog");
+        const line = document.createElement("div");
+        if (cls) line.className = cls;
+        line.textContent = txt;
+        log.appendChild(line);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function runTermCommand(raw) {
+        const cmd = raw.trim().toLowerCase();
+        if (!cmd) return;
+        appendTerm("$ " + cmd, "term-muted");
+        const reg = {
+          help: () => appendTerm("Perintah: help, status, games, sensi, overlays, keyinfo, clear", "term-ok"),
+          status: () => appendTerm("CPU: " + simCpu.toFixed(2) + "GHz | Temp: " + simTemp + "C | RAM: " + simRam + "% | Ping: " + simPing + "ms"),
+          games: () => appendTerm("1) Free Fire (" + settings.packages.ff + ")\n2) Free Fire Max (" + settings.packages.ffmax + ")"),
+          sensi: () => appendTerm("Adjust: " + settings.boosts.sensiLevel + "x | Resp: " + settings.boosts.responseLevel + "x | X:" + settings.floating.x.toFixed(2) + " Y:" + settings.floating.y.toFixed(2)),
+          overlays: () => appendTerm("Crosshair: " + settings.boosts.crosshairOverlay + " | ROG: " + settings.boosts.rogOverlay + " | FPS: " + settings.boosts.fpsOverlay + " | Float: " + settings.boosts.floatingSettings),
+          keyinfo: () => appendTerm("Tier: " + (session ? session.tier : "-") + " | Mask: " + (session ? session.mask : "-")),
+          clear: () => clearEl($("termLog"))
+        };
+        if (Object.prototype.hasOwnProperty.call(reg, cmd)) reg[cmd]();
+        else appendTerm("Perintah tidak dikenali. Ketik 'help'.", "term-err");
+      }
+
+      function initAiWave() {
+        const host = $("aiWave");
+        clearEl(host);
+        for (let i = 0; i < 26; i++) {
+          const b = document.createElement("span");
+          b.className = "ai-bar";
+          host.appendChild(b);
+        }
+      }
+
+      function showConfigUrlSheet(title, desc, snippet) {
+        $("cfgSheetTitle").textContent = title;
+        $("cfgSheetDesc").textContent = desc;
+        $("cfgSheetSnippet").textContent = snippet;
+        $("sheetConfigUrl").classList.remove("hidden");
+      }
+
+      function bind() {
+        initAiWave();
+
+        $("keyInput").addEventListener("input", (e) => {
+          const formatted = autoFormatKeyInput(e.target.value);
+          e.target.value = formatted;
+          $("btnEnter").classList.toggle("ready", VEXORX_CONFIG.KEY_PATTERN.test(formatted));
+        });
+
+        $("ownerCustomKey").addEventListener("input", (e) => {
+          e.target.value = autoFormatKeyInput(e.target.value);
+        });
+
+        $("btnBuyAccess").addEventListener("click", () => {
+          const safe = validHttpsUrl(VEXORX_CONFIG.BUY_KEY_URL);
+          if (safe) { window.open(safe, "_blank", "noopener,noreferrer"); return; }
+          showConfigUrlSheet(
+            "Link Buy Key Belum Diatur",
+            "Pemilik akan memasukkan link buy key sendiri ke dalam VEXORX_CONFIG.BUY_KEY_URL di bagian atas script vexorx.html.",
+            'BUY_KEY_URL: "https://akunprib2150710-lab.github.io/VexorX/"'
+          );
+        });
+
+        $("btnOfficialChannel").addEventListener("click", () => {
+          const safe = validHttpsUrl(VEXORX_CONFIG.OFFICIAL_CHANNEL_URL);
+          if (safe) { window.open(safe, "_blank", "noopener,noreferrer"); return; }
+          showConfigUrlSheet(
+            "Link Channel Belum Diatur",
+            "Pemilik dapat memasukkan link channel resmi sendiri ke dalam VEXORX_CONFIG.OFFICIAL_CHANNEL_URL di bagian atas script vexorx.html.",
+            'OFFICIAL_CHANNEL_URL: "https://link-anda.com/channel"'
+          );
+        });
+
+        $("btnCopyCfgSnippet").addEventListener("click", () => copyText($("cfgSheetSnippet").textContent));
+
+        $("loginForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const key = $("keyInput").value.trim().toUpperCase();
+          if (!VEXORX_CONFIG.KEY_PATTERN.test(key)) {
+            showLoginBanner("error", "Format Key Tidak Valid", "Gunakan format VEXR-XXXX-XXXX.");
+            return;
+          }
+          if (!hasCrypto()) {
+            showLoginBanner("error", "Web Crypto Tidak Aktif", "Buka lewat http://localhost:8000 (python3 -m http.server 8000) untuk verifikasi key.");
+            return;
+          }
+
+          const allEntries = [].concat(VEXORX_CONFIG.REGISTERED_KEY_HASHES, loadOwnerKeys());
+          let matched = null;
+          for (let i = 0; i < allEntries.length; i++) {
+            const rec = allEntries[i];
+            if (!rec || !rec.salt || !rec.hash) continue;
+            const computed = await pbkdf2(key, fromHex(rec.salt), clamp(rec.iters, 10000, 500000, PBKDF2_ITERS));
+            if (constEqual(computed, fromHex(rec.hash))) {
+              matched = rec;
+              break;
+            }
+          }
+
+          if (!matched) {
+            showLoginBanner("error", "Key Tidak Terdaftar", 'Buat key lokal lewat "Kelola Key Lokal (Pemilik)" atau hubungi admin lewat "buy access disini".');
+            return;
+          }
+
+          const mask = formatKeyMask(key);
+          const pid = 11000 + Math.floor(Math.random() * 8000);
+          const uid = 10100 + Math.floor(Math.random() * 900);
+          const sess = { mask, tier: matched.tier || "VIP", expiry: "Unlimited", pid, uid };
+
+          if ($("saveLoginChk").checked) {
+            try {
+              const sha = await sha256Hex(key);
+              window.localStorage.setItem(K_SAVED_SESSION, JSON.stringify({ sha256: sha, mask, tier: sess.tier }));
+            } catch (_e) { /* noop */ }
+          } else {
+            try { window.localStorage.removeItem(K_SAVED_SESSION); } catch (_e) { /* noop */ }
+          }
+
+          showLoginBanner("success", "Login Success", "Device cocok, mengalihkan...");
+          TimerManager.setTimeout("loginRedirect", () => enterApp(sess), 950);
+        });
+
+        $("btnOwnerKeyMgr").addEventListener("click", () => {
+          $("ownerCryptoWarn").classList.toggle("hidden", hasCrypto());
+          renderOwnerKeys();
+          $("sheetOwnerKey").classList.remove("hidden");
+        });
+
+        $("btnGenRandomKey").addEventListener("click", () => {
+          if (!hasCrypto()) return;
+          $("ownerCustomKey").value = generateRandomKey();
+        });
+
+        $("btnSaveLocalKey").addEventListener("click", async () => {
+          if (!hasCrypto()) { toast("Web Crypto tidak tersedia di file://.", "err"); return; }
+          const key = $("ownerCustomKey").value.trim().toUpperCase();
+          if (!VEXORX_CONFIG.KEY_PATTERN.test(key)) { toast("Format harus VEXR-XXXX-XXXX.", "err"); return; }
+          const tier = ($("ownerKeyLabel").value.trim() || "VIP").slice(0, 20);
+          const salt = window.crypto.getRandomValues(new Uint8Array(16));
+          const hash = await pbkdf2(key, salt, PBKDF2_ITERS);
+          const entry = {
+            mask: formatKeyMask(key),
+            tier,
+            salt: toHex(salt),
+            hash: toHex(hash),
+            iters: PBKDF2_ITERS
+          };
+          const list = loadOwnerKeys();
+          list.push(entry);
+          saveOwnerKeys(list);
+          lastCreatedOwnerJson = JSON.stringify(entry);
+          $("ownerCreatedPlain").textContent = key;
+          $("ownerCreatedBox").classList.remove("hidden");
+          renderOwnerKeys();
+          toast("Hash key lokal berhasil disimpan.", "ok");
+        });
+
+        $("btnCopyCreatedKey").addEventListener("click", () => copyText($("ownerCreatedPlain").textContent));
+        $("btnCopyJsonHash").addEventListener("click", () => copyText(lastCreatedOwnerJson));
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        $("btnReadyInfo").addEventListener("click", () => $("sheetReadyInfo").classList.remove("hidden"));
+        $("btnExitSession").addEventListener("click", exitSession);
+
+        document.querySelectorAll(".filter-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            activeBoostCat = pill.getAttribute("data-cat");
+            document.querySelectorAll(".filter-pill").forEach((p) => p.setAttribute("aria-pressed", String(p === pill)));
+            renderBoostList();
+          });
+        });
+
+        $("floatXSlider").addEventListener("input", (e) => {
+          settings.floating.x = Number(e.target.value);
+          $("floatXVal").textContent = settings.floating.x.toFixed(2);
+          saveSettings();
+        });
+        $("floatYSlider").addEventListener("input", (e) => {
+          settings.floating.y = Number(e.target.value);
+          $("floatYVal").textContent = settings.floating.y.toFixed(2);
+          saveSettings();
+        });
+        document.querySelectorAll(".step-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const axis = b.getAttribute("data-axis");
+            const step = Number(b.getAttribute("data-step"));
+            settings.floating[axis] = Number(clamp(settings.floating[axis] + step, 0.5, 3.0, 1.0).toFixed(2));
+            saveSettings();
+            syncOverlays();
+          });
+        });
+        document.querySelectorAll("[data-area]").forEach((b) => {
+          b.addEventListener("click", () => {
+            settings.floating.area = b.getAttribute("data-area");
+            saveSettings();
+            syncOverlays();
+          });
+        });
+        $("floatBtnClose").addEventListener("click", () => {
+          settings.boosts.floatingSettings = false;
+          saveSettings();
+          renderBoostList();
+          syncOverlays();
+        });
+        $("floatBtnStart").addEventListener("click", () => {
+          saveSettings();
+          toast("Sensitivity Settings diterapkan (X:" + settings.floating.x.toFixed(2) + " Y:" + settings.floating.y.toFixed(2) + ").", "ok");
+        });
+        $("hudRogClose").addEventListener("click", () => {
+          settings.boosts.rogOverlay = false; saveSettings(); renderBoostList(); syncOverlays();
+        });
+        $("hudFpsClose").addEventListener("click", () => {
+          settings.boosts.fpsOverlay = false; saveSettings(); renderBoostList(); syncOverlays();
+        });
+
+        makeDraggable($("hudRog"), $("hudRogHandle"));
+        makeDraggable($("hudFps"), $("hudFps"));
+        initFloatingPanelDrag();
+
+        const openLaunch = (key) => {
+          activeLaunchKey = key;
+          const pkg = settings.packages[key];
+          $("launchTitle").textContent = key === "ffmax" ? "Buka Free Fire Max" : "Buka Free Fire";
+          $("launchPresetMeta").textContent = "Sensi Adjust: " + settings.boosts.sensiLevel + "x • Floating X:" + settings.floating.x.toFixed(2) + " Y:" + settings.floating.y.toFixed(2);
+          $("launchPkgInput").value = pkg;
+          const uri = "intent://#Intent;package=" + pkg + ";scheme=android-app;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
+          $("launchIntentLink").setAttribute("href", uri);
+          $("sheetLaunch").classList.remove("hidden");
+        };
+        $("btnLaunchFF").addEventListener("click", () => openLaunch("ff"));
+        $("btnLaunchFFMax").addEventListener("click", () => openLaunch("ffmax"));
+        $("launchPkgInput").addEventListener("input", (e) => {
+          const val = e.target.value.trim();
+          if (PKG_RE.test(val)) {
+            settings.packages[activeLaunchKey] = val;
+            saveSettings();
+            $("pkgLabelFF").textContent = settings.packages.ff;
+            $("pkgLabelFFMax").textContent = settings.packages.ffmax;
+            $("launchIntentLink").setAttribute("href", "intent://#Intent;package=" + val + ";scheme=android-app;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end");
+          }
+        });
+        $("btnCopyIntent").addEventListener("click", () => copyText($("launchIntentLink").getAttribute("href")));
+        $("btnOpenArena").addEventListener("click", startArena);
+
+        $("arExitBtn").addEventListener("click", stopArena);
+        $("arStage").addEventListener("click", (e) => {
+          if (!ar.active) return;
+          if (e.target === $("arTarget")) { ar.hits += 1; moveTarget(); }
+          else { ar.miss += 1; }
+          updateArHud();
+        });
+
+        $("featVideo").addEventListener("click", () => $("sheetVideo").classList.remove("hidden"));
+        $("videoFileInput").addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          if (activeVideoUrl) URL.revokeObjectURL(activeVideoUrl);
+          activeVideoUrl = URL.createObjectURL(f);
+          $("videoPlayerEl").setAttribute("src", activeVideoUrl);
+        });
+        $("btnCloseVideo").addEventListener("click", () => {
+          $("videoPlayerEl").pause();
+          if (activeVideoUrl) { URL.revokeObjectURL(activeVideoUrl); activeVideoUrl = ""; $("videoPlayerEl").removeAttribute("src"); }
+          $("sheetVideo").classList.add("hidden");
+        });
+
+        const aud = $("audioPlayerEl");
+        const fmtTime = (s) => {
+          const sec = Number.isFinite(s) ? Math.floor(s) : 0;
+          return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+        };
+        $("featMusic").addEventListener("click", () => $("sheetMusic").classList.remove("hidden"));
+        $("audioFileInput").addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
+          activeAudioUrl = URL.createObjectURL(f);
+          aud.setAttribute("src", activeAudioUrl);
+          $("musicTrackName").textContent = f.name;
+          $("btnMusicPlay").textContent = "Play";
+        });
+        $("btnMusicPlay").addEventListener("click", () => {
+          if (!activeAudioUrl) { toast("Pilih file audio terlebih dahulu."); return; }
+          if (aud.paused) { aud.play().catch(() => {}); $("btnMusicPlay").textContent = "Pause"; }
+          else { aud.pause(); $("btnMusicPlay").textContent = "Play"; }
+        });
+        aud.addEventListener("timeupdate", () => {
+          $("musicTime").textContent = fmtTime(aud.currentTime) + " / " + fmtTime(aud.duration);
+          if (aud.duration) $("musicSeek").value = String((aud.currentTime / aud.duration) * 100);
+        });
+        $("musicSeek").addEventListener("input", (e) => {
+          if (aud.duration) aud.currentTime = (Number(e.target.value) / 100) * aud.duration;
+        });
+        $("musicVol").addEventListener("input", (e) => { aud.volume = Number(e.target.value); });
+        $("btnCloseMusic").addEventListener("click", () => {
+          aud.pause();
+          $("btnMusicPlay").textContent = "Play";
+          $("sheetMusic").classList.add("hidden");
+        });
+
+        $("featTerminal").addEventListener("click", () => {
+          if (!$("termLog").hasChildNodes()) appendTerm("VexorX Shell (simulasi lokal). Ketik 'help'.", "term-ok");
+          $("sheetTerminal").classList.remove("hidden");
+        });
+        $("termForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = $("termInput").value;
+          $("termInput").value = "";
+          runTermCommand(val);
+        });
+
+        $("btnAiGenerate").addEventListener("click", () => {
+          const bars = $("aiWave").querySelectorAll(".ai-bar");
+          $("aiWave").classList.add("active");
+          $("btnAiGenerate").disabled = true;
+          TimerManager.setInterval("aiWave", () => {
+            bars.forEach((b) => { b.style.height = (4 + Math.floor(Math.random() * 18)) + "px"; });
+          }, 120);
+          TimerManager.setTimeout("aiDone", () => {
+            TimerManager.clear("aiWave");
+            $("aiWave").classList.remove("active");
+            bars.forEach((b) => { b.style.height = "5px"; });
+            $("btnAiGenerate").disabled = false;
+            lastAiPreset = {
+              general: 118 + Math.floor(Math.random() * 20),
+              redDot: 105 + Math.floor(Math.random() * 18),
+              scope2x: 92 + Math.floor(Math.random() * 16),
+              scope4x: 80 + Math.floor(Math.random() * 15),
+              awm: 55 + Math.floor(Math.random() * 15),
+              freeLook: 90 + Math.floor(Math.random() * 20),
+              x: Number((1.0 + Math.random() * 0.5).toFixed(2)),
+              y: Number((1.7 + Math.random() * 0.6).toFixed(2))
+            };
+            const grid = $("aiGrid");
+            clearEl(grid);
+            [
+              ["General", lastAiPreset.general],
+              ["Red Dot", lastAiPreset.redDot],
+              ["2x Scope", lastAiPreset.scope2x],
+              ["4x Scope", lastAiPreset.scope4x],
+              ["AWM", lastAiPreset.awm],
+              ["Free Look", lastAiPreset.freeLook],
+              ["Float X", lastAiPreset.x.toFixed(2)],
+              ["Float Y", lastAiPreset.y.toFixed(2)]
+            ].forEach(([k, v]) => {
+              const box = document.createElement("div");
+              box.className = "ai-stat";
+              const sk = document.createElement("span"); sk.textContent = k;
+              const sv = document.createElement("span"); sv.textContent = String(v);
+              box.appendChild(sk); box.appendChild(sv);
+              grid.appendChild(box);
+            });
+            $("aiResult").classList.remove("hidden");
+            toast("Preset lokal berhasil dibuat.", "ok");
+          }, 1100);
+        });
+
+        $("btnAiApply").addEventListener("click", () => {
+          if (!lastAiPreset) return;
+          settings.floating.x = lastAiPreset.x;
+          settings.floating.y = lastAiPreset.y;
+          settings.boosts.floatingSettings = true;
+          saveSettings();
+          renderBoostList();
+          syncOverlays();
+          toast("Diterapkan ke Floating Settings.", "ok");
+        });
+
+        $("btnAiCopy").addEventListener("click", () => {
+          if (!lastAiPreset) return;
+          copyText("VexorX Preset | General: " + lastAiPreset.general + ", Red Dot: " + lastAiPreset.redDot + ", 2x: " + lastAiPreset.scope2x + ", 4x: " + lastAiPreset.scope4x + ", AWM: " + lastAiPreset.awm + ", Free Look: " + lastAiPreset.freeLook + ", X: " + lastAiPreset.x + ", Y: " + lastAiPreset.y);
+        });
+
+        document.querySelectorAll("[data-close]").forEach((b) => {
+          b.addEventListener("click", () => $(b.getAttribute("data-close")).classList.add("hidden"));
+        });
+        document.querySelectorAll(".sheet-backdrop").forEach((bd) => {
+          bd.addEventListener("click", (e) => {
+            if (e.target === bd) bd.classList.add("hidden");
+          });
+        });
+
+        window.addEventListener("pagehide", () => TimerManager.clearAll());
+      }
+
+      bind();
+    })();
+  </script>
+</body>
+</html>
